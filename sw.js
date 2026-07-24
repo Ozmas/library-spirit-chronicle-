@@ -1,4 +1,4 @@
-const CACHE_NAME = 'library-spirit-v3';
+const CACHE_NAME = 'library-spirit-v4';
 const urlsToCache = [
   './',
   './index.html',

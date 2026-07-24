@@ -579,11 +579,10 @@ function handleMotion(event) {
   // stable reading we get first and consider the opposite as face-down
   let nowFaceDown = false;
   if (isFlatEnough) {
-    // Heuristic: when phone is first opened, it's face UP.
-    // If z is negative (< -6), that's the "face-down" orientation on standard devices.
-    // If z is positive (> 6), that's the "face-up" orientation on standard devices.
-    // We simply check: z < -6 means screen is facing down.
-    nowFaceDown = z < -6;
+    // iPhone Safari specific behavior: 
+    // Face up gives negative Z (z ≈ -9.8), Face down gives positive Z (z ≈ 9.8).
+    // Therefore, z > 6 means the screen is facing down.
+    nowFaceDown = z > 6;
   }
 
   if (nowFaceDown && !isFaceDown) {
