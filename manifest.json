@@ -1,0 +1,27 @@
+{
+  "name": "図書館の精霊育成クロニクル",
+  "short_name": "精霊クロニクル",
+  "description": "スマホを伏せる時間と読書で、自分だけの図書館の精霊を卵から育てる育成ゲーム",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0b1e",
+  "theme_color": "#0d0b1e",
+  "categories": ["games", "entertainment", "education"],
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "images/spirit_egg.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "images/spirit_egg.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

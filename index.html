@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>図書館の精霊育成クロニクル</title>
+  <meta name="description" content="スマホを伏せる時間と読書で、自分だけの図書館の精霊を卵から育てる育成ゲーム。">
+  <meta name="theme-color" content="#0d0b1e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="精霊クロニクル">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./images/spirit_egg.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+  <!-- Animated Background Particles -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <!-- Evolution Overlay -->
+  <div id="evolution-overlay" class="evolution-overlay">
+    <div class="evolution-flash"></div>
+    <div class="evolution-content">
+      <div class="evolution-sparkles"></div>
+      <img id="evolution-img" src="" alt="進化した精霊" class="evolution-img">
+      <h2 id="evolution-title" class="fantasy-font">おめでとう！</h2>
+      <p id="evolution-subtitle"></p>
+      <button id="btn-evolution-close" class="btn-primary" style="margin-top:24px; max-width:260px;">すばらしい！</button>
+    </div>
+  </div>
+
+  <div class="app-container">
+
+    <!-- ==================== HOME ==================== -->
+    <main id="view-home" class="view active">
+      <h1 class="view-header fantasy-font">図書館の精霊</h1>
+
+      <div class="glass-panel spirit-panel">
+        <div class="spirit-container">
+          <div class="spirit-image-wrapper" id="spirit-image-wrapper">
+            <div class="spirit-glow"></div>
+            <div class="spirit-ring"></div>
+            <img id="spirit-img" src="images/spirit_egg.png" alt="精霊" class="spirit-img">
+            <!-- Reaction bubble -->
+            <div id="spirit-reaction" class="spirit-reaction"></div>
+          </div>
+          <h2 id="spirit-name" class="spirit-name fantasy-font">名もなき精霊</h2>
+          <div id="spirit-stage-name" class="spirit-stage">卵</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-row">
+            <div class="stat-label">
+              <span>✨ 経験値</span>
+              <span id="exp-text">0 / 100</span>
+            </div>
+            <div class="stat-bar-bg"><div id="exp-bar" class="stat-bar-fill fill-exp" style="width:0%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-label">
+              <span>📖 知識の満腹度</span>
+              <span id="hunger-text">100%</span>
+            </div>
+            <div class="stat-bar-bg"><div id="hunger-bar" class="stat-bar-fill fill-hunger" style="width:100%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-label">
+              <span>🔥 温もり</span>
+              <span id="warmth-text">0秒</span>
+            </div>
+            <div class="stat-bar-bg"><div id="warmth-bar" class="stat-bar-fill fill-warmth" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="genre-chart">
+          <div class="genre-item genre-tech">
+            <span class="genre-icon">⚙️</span>
+            <span class="genre-count" id="stat-tech">0</span>
+            <span class="genre-label">技術</span>
+          </div>
+          <div class="genre-item genre-novel">
+            <span class="genre-icon">🌙</span>
+            <span class="genre-count" id="stat-novel">0</span>
+            <span class="genre-label">小説</span>
+          </div>
+          <div class="genre-item genre-business">
+            <span class="genre-icon">📊</span>
+            <span class="genre-count" id="stat-business">0</span>
+            <span class="genre-label">ビジネス</span>
+          </div>
+          <div class="genre-item genre-art">
+            <span class="genre-icon">🎨</span>
+            <span class="genre-count" id="stat-art">0</span>
+            <span class="genre-label">芸術</span>
+          </div>
+          <div class="genre-item genre-history">
+            <span class="genre-icon">⏳</span>
+            <span class="genre-count" id="stat-history">0</span>
+            <span class="genre-label">歴史</span>
+          </div>
+          <div class="genre-item genre-other">
+            <span class="genre-icon">📝</span>
+            <span class="genre-count" id="stat-other">0</span>
+            <span class="genre-label">その他</span>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-incubate" class="btn-primary btn-incubate">
+        <span class="btn-icon">🥚</span>
+        孵化を開始 — スマホを伏せる
+      </button>
+    </main>
+
+    <!-- ==================== LOG ==================== -->
+    <main id="view-log" class="view">
+      <h1 class="view-header fantasy-font">読書記録</h1>
+
+      <div class="glass-panel">
+        <p class="form-intro">本を読んで精霊に知識を与えましょう。詳しく書くほど、精霊はたくさん学びます。</p>
+        <form id="log-form" autocomplete="off">
+          <div class="form-group">
+            <label for="book-title">📕 本のタイトル <span class="required">*</span></label>
+            <input type="text" id="book-title" class="form-control" required placeholder="例：銀河鉄道の夜">
+          </div>
+
+          <div class="form-group">
+            <label for="book-genre">📂 ジャンル <span class="required">*</span></label>
+            <div class="genre-selector" id="genre-selector">
+              <button type="button" class="genre-btn active" data-genre="tech">⚙️ 技術・科学</button>
+              <button type="button" class="genre-btn" data-genre="novel">🌙 小説・物語</button>
+              <button type="button" class="genre-btn" data-genre="business">📊 ビジネス・経済</button>
+              <button type="button" class="genre-btn" data-genre="art">🎨 芸術・デザイン</button>
+              <button type="button" class="genre-btn" data-genre="history">⏳ 歴史・哲学</button>
+              <button type="button" class="genre-btn" data-genre="other">📝 その他</button>
+            </div>
+            <input type="hidden" id="book-genre" value="tech">
+          </div>
+
+          <div class="form-group">
+            <label for="book-review">💭 感想・学んだこと</label>
+            <textarea id="book-review" class="form-control" rows="3" placeholder="どんな知識を得ましたか？"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="book-quote">✒️ 心に残った言葉</label>
+            <input type="text" id="book-quote" class="form-control" placeholder="お気に入りのフレーズを記録">
+          </div>
+
+          <div class="form-group">
+            <label>⭐ 評価</label>
+            <div class="star-rating" id="star-rating">
+              <span class="star active" data-value="1">★</span>
+              <span class="star active" data-value="2">★</span>
+              <span class="star active" data-value="3">★</span>
+              <span class="star" data-value="4">★</span>
+              <span class="star" data-value="5">★</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary btn-submit-book">
+            <span class="btn-icon">📚</span>
+            記録して知識を与える
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- ==================== BOOKSHELF ==================== -->
+    <main id="view-bookshelf" class="view">
+      <h1 class="view-header fantasy-font">本棚</h1>
+      <div id="bookshelf-stats" class="bookshelf-stats glass-panel" style="display:none;">
+        <span id="total-books-count">0</span> 冊の本が精霊の糧になりました
+      </div>
+      <div id="bookshelf-container"></div>
+    </main>
+
+    <!-- ==================== SETTINGS ==================== -->
+    <main id="view-settings" class="view">
+      <h1 class="view-header fantasy-font">設定</h1>
+
+      <div class="glass-panel">
+        <div class="form-group">
+          <label for="input-spirit-name">🏷️ 精霊の名前</label>
+          <input type="text" id="input-spirit-name" class="form-control" placeholder="大切な名前をつけてあげよう">
+          <button id="btn-save-name" class="btn-secondary" style="margin-top:10px;">名前を保存</button>
+        </div>
+      </div>
+
+      <div class="glass-panel" style="margin-top:16px;">
+        <h3 class="settings-section-title">📊 統計</h3>
+        <div class="settings-stat-grid">
+          <div class="settings-stat">
+            <span class="settings-stat-value" id="settings-total-books">0</span>
+            <span class="settings-stat-label">読了数</span>
+          </div>
+          <div class="settings-stat">
+            <span class="settings-stat-value" id="settings-total-incubation">0分</span>
+            <span class="settings-stat-label">温め時間</span>
+          </div>
+          <div class="settings-stat">
+            <span class="settings-stat-value" id="settings-total-exp">0</span>
+            <span class="settings-stat-label">総EXP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel danger-zone" style="margin-top:16px;">
+        <h3 class="settings-section-title" style="color:#e74c3c;">⚠️ デンジャーゾーン</h3>
+        <p class="danger-text">リセットするとすべてのデータが完全に消去されます。この操作は取り消せません。</p>
+        <button id="btn-reset" class="btn-danger">データをリセット</button>
+      </div>
+
+      <div class="glass-panel about-section" style="margin-top:16px;">
+        <h3 class="settings-section-title">ℹ️ このアプリについて</h3>
+        <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.6;">
+          『図書館の精霊育成クロニクル』は、スマホを伏せて現実世界に集中する時間と、読書の記録を通じて、自分だけの図書館の精霊を育てるゲームです。<br><br>
+          あなたが読む本のジャンルによって、精霊の姿が変わります。たくさん読んで、たくさん温めて、世界にたったひとつの精霊を育てましょう。
+        </p>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ==================== INCUBATION OVERLAY ==================== -->
+  <div id="incubation-view" class="incubation-overlay">
+    <canvas id="incubation-particles"></canvas>
+    <div class="incubation-content">
+      <div class="incubation-spirit-wrapper">
+        <div class="incubation-glow" id="incubation-glow"></div>
+        <img id="incubation-spirit-img" src="images/spirit_egg.png" alt="精霊" class="incubation-spirit-img">
+      </div>
+      <div id="incubation-timer" class="timer-text fantasy-font">00:00</div>
+      <p id="incubation-status" class="incubation-status">📱 スマホを裏返して温めてください</p>
+      <div id="incubation-exp-gain" class="incubation-exp-gain">+0 EXP</div>
+
+      <!-- Manual warm toggle (fallback when sensor doesn't work) -->
+      <button id="btn-manual-warm" class="btn-manual-warm">
+        🤲 タップで手動温めモード
+      </button>
+      <p id="sensor-debug" class="sensor-debug"></p>
+    </div>
+    <button id="btn-stop-incubate" class="btn-stop-incubate">孵化を終了する</button>
+  </div>
+
+  <!-- ==================== iOS PERMISSION MODAL ==================== -->
+  <div id="permission-modal" class="modal">
+    <div class="glass-panel modal-content">
+      <div class="modal-icon">📱</div>
+      <h3 class="fantasy-font" style="color:var(--accent-gold); margin-bottom:12px;">センサーの許可</h3>
+      <p style="font-size:0.9rem; line-height:1.5; margin-bottom:20px; color:var(--text-secondary);">
+        スマホの傾きを検知するため、モーションセンサーへのアクセスが必要です。「許可」をタップしてください。
+      </p>
+      <button id="btn-request-permission" class="btn-primary">センサーを許可する</button>
+      <button id="btn-skip-permission" class="btn-ghost">センサーなしで始める（手動モード）</button>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM NAV ==================== -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <div class="nav-item active" data-target="view-home">
+      <div class="nav-icon">🏠</div>
+      <span>ホーム</span>
+    </div>
+    <div class="nav-item" data-target="view-log">
+      <div class="nav-icon">📖</div>
+      <span>読書記録</span>
+    </div>
+    <div class="nav-item" data-target="view-bookshelf">
+      <div class="nav-icon">📚</div>
+      <span>本棚</span>
+    </div>
+    <div class="nav-item" data-target="view-settings">
+      <div class="nav-icon">⚙️</div>
+      <span>設定</span>
+    </div>
+  </nav>
+
+  <script src="./app.js"></script>
+</body>
+</html>
